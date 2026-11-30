@@ -1,0 +1,41 @@
+name: FORMA Blender cloth lab
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/blender-lab.yml'
+permissions:
+  contents: read
+concurrency:
+  group: blender-lab
+  cancel-in-progress: true
+jobs:
+  cloth-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version
+      - name: Simulate cloth and render in Cycles
+        env:
+          FORMA_OUTPUT: output
+        run: blender --background --factory-startup --python-exit-code 1 --python scripts/cloth_probe.py
+      - name: Validate deliverables
+        run: |
+          test -s output/cushion.glb
+          test -s output/cloth_simulation.blend
+          test -s output/cushion_studio.blend
+          test -s output/cushion.png
+          cat output/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-cloth-probe
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
