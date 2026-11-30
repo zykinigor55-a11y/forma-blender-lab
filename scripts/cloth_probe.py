@@ -74,10 +74,15 @@ bpy.ops.object.camera_add(location=(.65,-.95,1.0)); cam=bpy.context.object; aim(
 for loc,power,size in [((-.5,-.5,1),110,.8),((.6,.3,.8),70,.7)]:
     bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.data.energy=power; l.data.shape='DISK'; l.data.size=size; aim(l,(0,0,0))
 world=bpy.data.worlds.new("Studio"); scene.world=world; world.use_nodes=True; world.node_tree.nodes["Background"].inputs[0].default_value=(.45,.45,.45,1); world.node_tree.nodes["Background"].inputs[1].default_value=.45
-scene.render.engine="CYCLES"; scene.cycles.samples=24
+scene.render.engine="CYCLES"; scene.cycles.samples=96
+# Ubuntu Blender is built without OpenImageDenoise.
+scene.cycles.use_denoising=False
+for layer in scene.view_layers:
+    if hasattr(layer.cycles,"use_denoising"):
+        layer.cycles.use_denoising=False
 scene.render.resolution_x=800; scene.render.resolution_y=600; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'; scene.render.filepath=str(out/"cushion.png")
 bpy.ops.wm.save_as_mainfile(filepath=str(out/"cushion_studio.blend"))
-bpy.ops.render.render(write_still=True)
 (out/"report.json").write_text(json.dumps({"blender":bpy.app.version_string,"frame":30,"pressure":4,"dimensions_m":extent,"max_deformation_m":motion,"vertices":len(baked.vertices),"faces":len(baked.polygons),"note":"Physical pressure prototype; procedural preview material, not production PBR"},indent=2))
+bpy.ops.render.render(write_still=True)
 print("FORMA_CLOTH_TEST_OK",extent,motion)
