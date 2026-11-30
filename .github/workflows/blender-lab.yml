@@ -20,8 +20,9 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy python3-pil
           blender --version
+          blender --background --factory-startup --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Simulate cloth and render in Cycles
         env:
           FORMA_OUTPUT: output
@@ -34,6 +35,7 @@ jobs:
           test -s output/cushion.png
           cat output/report.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: forma-cloth-probe
           path: output/
