@@ -1,0 +1,27 @@
+name: MBB Maestro original configurations
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manufacturer/mbb/export_maestro.py'
+      - '.github/workflows/mbb-maestro.yml'
+permissions:
+  contents: read
+jobs:
+  maestro:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get -o Acquire::Retries=5 install -y blender python3-numpy 7zip p7zip-full libarchive-tools unrar
+      - run: python3 manufacturer/mbb/review_intake.py maestro
+      - run: blender -b --factory-startup --python-exit-code 1 --python manufacturer/mbb/export_maestro.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mbb-modules-maestro
+          path: modules/
+          if-no-files-found: error
+          retention-days: 14
