@@ -1,0 +1,72 @@
+name: Publish MBB approved asset library
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manufacturer/mbb/publish_library.py'
+      - '.github/workflows/mbb-publish-library.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mbb-public-assets
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46650931800
+          pattern: mbb-modules-*
+          path: packs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46654728671
+          pattern: mbb-modules-*
+          path: packs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46661677104
+          name: mbb-modules-maestro
+          path: packs/mbb-modules-maestro
+      - name: Validate library and retrieve manufacturer photographs
+        run: |
+          python -m pip install Pillow
+          python manufacturer/mbb/publish_library.py
+      - name: Publish dedicated static asset branch
+        run: |
+          cd public-mbb
+          git init -b mbb-assets-v1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m 'MBB authorized optimized library: ten collections and 181 GLB objects'
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/mbb-assets-v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Check published assets
+        run: |
+          python - <<'PY'
+          import urllib.request,json,time,hashlib,pathlib
+          base='https://raw.githubusercontent.com/'+__import__('os').environ['GITHUB_REPOSITORY']+'/mbb-assets-v1/'
+          for tries in range(6):
+              try:
+                  with urllib.request.urlopen(base+'index.json',timeout=20) as r: idx=json.load(r)
+                  break
+              except Exception:
+                  if tries==5:raise
+                  time.sleep(5)
+          for c in idx['collections']:
+              with urllib.request.urlopen(base+c['manifest'],timeout=20) as r:m=json.load(r)
+              a=m['modules'][0]
+              with urllib.request.urlopen(base+c['key']+'/'+a['file'],timeout=40) as r:data=r.read();cors=r.headers.get('Access-Control-Allow-Origin')
+              assert hashlib.sha256(data).hexdigest()==a['sha256']
+              print(c['key'],len(m['modules']),len(data),'CORS',cors)
+          PY
