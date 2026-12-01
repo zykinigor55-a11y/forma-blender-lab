@@ -1,0 +1,72 @@
+name: FORMA FLOAT V20 Blender + WebGL
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/float_v20.py'
+      - '.github/workflows/float-v20.yml'
+      - 'preview/float-v20/**'
+permissions:
+  contents: read
+concurrency:
+  group: forma-float-v20
+  cancel-in-progress: true
+jobs:
+  sofa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy python3-pil
+      - name: Fetch CC0 cushion candidate
+        run: |
+          mkdir -p source
+          curl -fL --retry 2 --connect-timeout 15 --max-time 90 'https://www.innerscene.com/api/library/throw-pillows-17b186e2/download' -o source/throw_pillows.glb || rm -f source/throw_pillows.glb
+      - name: Model and export actual Blender geometry
+        env:
+          FORMA_OUTPUT: output
+          FORMA_CYCLES: '0'
+        run: blender --background --factory-startup --python-exit-code 1 --python scripts/float_v20.py
+      - name: Validate assets
+        run: |
+          test -s output/FORMA_FLOAT_V20.glb
+          test -s output/FORMA_FLOAT_V20_TABLET.glb
+          test -s output/FORMA_FLOAT_V20.blend
+          test -s output/report.json
+          test $(find output -name '*_wrinkle_displacement_16bit.png' | wc -l) -ge 6
+          cat output/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-float-v20
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install preview dependencies
+        run: |
+          npm install --no-save --ignore-scripts three@0.170.0 playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Capture exact V20 GLB
+        run: |
+          mkdir -p input
+          cp output/FORMA_FLOAT_V20.glb input/model.glb
+          node preview/float-v20/capture.mjs
+          mv preview-output preview-desktop
+          cp output/FORMA_FLOAT_V20_TABLET.glb input/model.glb
+          node preview/float-v20/capture.mjs
+          mv preview-output preview-tablet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-float-v20-webgl
+          path: |
+            preview-desktop/
+            preview-tablet/
+          if-no-files-found: error
+          retention-days: 14
