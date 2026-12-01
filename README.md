@@ -1,0 +1,1 @@
+FORMA / MBB original manufacturer assets, optimized GLB. Source: https://disk.yandex.ru/d/k2fNT2vhxlxVeg. Manufacturer publication approved according to project owner. Original names and unverified module status retained. Some textures and connection geometry need visual QA.\n
