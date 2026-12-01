@@ -1,0 +1,25 @@
+name: FORMA textile library intake
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'textile/**'
+      - '.github/workflows/textile-intake.yml'
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download actual GLB sources and record licenses
+        run: python3 textile/fetch.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-textile-originals
+          path: textile-output/
+          if-no-files-found: warn
+          retention-days: 90

@@ -1,0 +1,189 @@
+[
+  {
+    "id": "ph-throw-pillows",
+    "name": "Подушки Poly Haven — набор",
+    "category": "pillows",
+    "url": "https://www.innerscene.com/api/library/throw-pillows-17b186e2/download",
+    "source": "https://polyhaven.com/a/throw_pillows_01",
+    "author": "Serhii Khromov / Poly Haven",
+    "license": "CC0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "cream-boucle-cushion",
+    "name": "Букле кремовое",
+    "category": "pillows",
+    "url": "https://tevy.dev/models/cream-boucle-cushion/v1/lod0.glb",
+    "source": "https://tevy.dev/models/cream-boucle-cushion",
+    "author": "Tevy",
+    "license": "CC0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "sage-linen-cushion",
+    "name": "Лён шалфей",
+    "category": "pillows",
+    "url": "https://tevy.dev/models/sage-linen-cushion/v1/lod0.glb",
+    "source": "https://tevy.dev/models/sage-linen-cushion",
+    "author": "Tevy",
+    "license": "CC0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "striped-lumbar-cushion",
+    "name": "Прямоугольная полосатая",
+    "category": "pillows",
+    "url": "https://tevy.dev/models/striped-lumbar-cushion/v1/lod0.glb",
+    "source": "https://tevy.dev/models/striped-lumbar-cushion",
+    "author": "Tevy",
+    "license": "CC0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "folded-wool-throw",
+    "name": "Сложенный шерстяной плед",
+    "category": "throws",
+    "url": "https://tevy.dev/models/folded-wool-throw/v1/lod0.glb",
+    "source": "https://tevy.dev/models/folded-wool-throw",
+    "author": "Tevy",
+    "license": "CC0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "grab-cushion-set",
+    "name": "Комплект из трёх подушек",
+    "category": "pillows",
+    "url": "https://grab3d.com/dl/cushion/cushion.glb",
+    "source": "https://grab3d.com/models/furniture/cushion/",
+    "author": "Grab3D",
+    "license": "CC0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "grab-knit-blanket",
+    "name": "Вязаный плед",
+    "category": "throws",
+    "url": "https://grab3d.com/dl/blanket/blanket.glb",
+    "source": "https://grab3d.com/models/furniture/blanket/",
+    "author": "Grab3D",
+    "license": "CC0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "innerscene-throw",
+    "name": "Интерьерный плед",
+    "category": "throws",
+    "url": "https://www.innerscene.com/api/library/throw-blanket-original-interior-decor-f452871f/download",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/throw-blanket-original-interior-decor-f452871f",
+    "author": "Innerscene",
+    "license": "CC0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "vinish-square-throw-pillow",
+    "name": "Квадратная бархатная",
+    "category": "pillows",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/square-throw-pillow.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vinish-round-bolster-pillow",
+    "name": "Валик",
+    "category": "pillows",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/round-bolster-pillow.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vinish-lumbar-pillow",
+    "name": "С кисточками",
+    "category": "pillows",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/lumbar-pillow.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vinish-knot-pillow",
+    "name": "Узел",
+    "category": "pillows",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/knot-pillow.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vinish-tufted-floor-cushion",
+    "name": "Напольная стёганая",
+    "category": "pillows",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/tufted-floor-cushion.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vinish-knitted-throw",
+    "name": "Вязаный сложенный плед",
+    "category": "throws",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/knitted-throw.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vinish-patchwork-quilt",
+    "name": "Лоскутное покрывало",
+    "category": "throws",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/patchwork-quilt.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vinish-rolled-fleece-blanket",
+    "name": "Свёрнутый флисовый плед",
+    "category": "throws",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/rolled-fleece-blanket.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vinish-folded-blanket-stack",
+    "name": "Стопка пледов",
+    "category": "throws",
+    "url": "https://vinish-models.pages.dev/pillows-and-blankets/folded-blanket-stack.glb",
+    "source": "https://vinish.dev/free-3d-models/pillows-and-blankets",
+    "author": "vinish.dev",
+    "license": "CC BY 4.0",
+    "status": "candidate",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  }
+]
