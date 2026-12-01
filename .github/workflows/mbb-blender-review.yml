@@ -1,0 +1,49 @@
+name: MBB 10 original model Blender review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manufacturer/mbb/selection.json'
+      - 'manufacturer/mbb/review_*.py'
+      - '.github/workflows/mbb-blender-review.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        model: [franco, kenzo, loft, forte, brioni, accord, maestro, lui, malta, vivo]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and archive tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender p7zip-full
+      - name: Download verified official archive and enumerate compatible meshes
+        run: python3 manufacturer/mbb/review_intake.py ${{ matrix.model }}
+      - name: Render actual source candidates in Cycles
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, pathlib
+          files=json.loads(pathlib.Path('work/candidates.json').read_text())
+          successes=0
+          for i,p in enumerate(files,1):
+              dest=pathlib.Path('output')/f'candidate-{i}'
+              dest.mkdir(parents=True,exist_ok=True)
+              with (dest/'blender.log').open('w') as f:
+                  r=subprocess.run(['blender','-b','--factory-startup','--python-exit-code','1','--python','manufacturer/mbb/review_render.py','--',p,str(dest.resolve())],stdout=f,stderr=subprocess.STDOUT,timeout=900)
+              if r.returncode==0 and (dest/'card.png').is_file():successes+=1
+          if not successes:raise SystemExit('No valid candidate renders')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbb-review-${{ matrix.model }}
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
