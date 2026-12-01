@@ -1,11 +1,6 @@
 name: FORMA Furniture Premium Cards
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/furniture_card_studio.py'
-      - '.github/workflows/furniture-premium-cards.yml'
 permissions:
   contents: read
   actions: read
@@ -27,21 +22,6 @@ jobs:
             artifact: forma-chairs-fast-glb-v06
             ids: 08_ch24,11_bok
             v07: '1'
-          - group: chairs-a
-            source_run: 46603180932
-            artifact: forma-chairs-blender-v02
-            ids: 02_sophie_lite,03_chelsea,05_magda,06_beetle
-            v07: '0'
-          - group: chairs-b
-            source_run: 46603180932
-            artifact: forma-chairs-blender-v02
-            ids: 07_artika,09_fiber,10_in_between,12_cover
-            v07: '0'
-          - group: chairs-c
-            source_run: 46603180932
-            artifact: forma-chairs-blender-v02
-            ids: 13_aac12,14_catifa46,15_standard
-            v07: '0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
