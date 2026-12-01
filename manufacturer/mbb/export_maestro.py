@@ -14,7 +14,7 @@ for i,src in enumerate(sources,1):
     pts=[o.matrix_world@Vector(p) for o in meshes for p in o.bound_box]
     lo=Vector(tuple(min(p[k] for p in pts) for k in range(3)));hi=Vector(tuple(max(p[k] for p in pts) for k in range(3)))
     raw=hi-lo
-    scales=[f for f in (1,.1,.01,.001,.0001,10) if .35<=raw.z*f<=1.5 and .45<=raw.x*f<=9 and .35<=raw.y*f<=6]
+    scales=[f for f in (1,.1,.01,.001,.0001,10,100,1000) if .35<=raw.z*f<=1.5 and .45<=raw.x*f<=9 and .35<=raw.y*f<=6]
     if len(scales)!=1:raise RuntimeError('Ambiguous scale '+src.name+': '+str(tuple(raw)))
     factor=scales[0];dims=raw*factor
     world={o:o.matrix_world.copy() for o in meshes}
