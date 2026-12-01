@@ -1,0 +1,91 @@
+name: FORMA Furniture Premium Cards
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/furniture_card_studio.py'
+      - '.github/workflows/furniture-premium-cards.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: priority-joy-grace
+            source_run: 46618538814
+            artifact: forma-chairs-fast-glb-v06
+            ids: 01_joy,04_grace
+            v07: '1'
+          - group: priority-wishbone-bok
+            source_run: 46618538814
+            artifact: forma-chairs-fast-glb-v06
+            ids: 08_ch24,11_bok
+            v07: '1'
+          - group: chairs-a
+            source_run: 46603180932
+            artifact: forma-chairs-blender-v02
+            ids: 02_sophie_lite,03_chelsea,05_magda,06_beetle
+            v07: '0'
+          - group: chairs-b
+            source_run: 46603180932
+            artifact: forma-chairs-blender-v02
+            ids: 07_artika,09_fiber,10_in_between,12_cover
+            v07: '0'
+          - group: chairs-c
+            source_run: 46603180932
+            artifact: forma-chairs-blender-v02
+            ids: 13_aac12,14_catifa46,15_standard
+            v07: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          run-id: ${{ matrix.source_run }}
+          github-token: ${{ github.token }}
+          path: input
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy python3-pil
+      - name: Calibrate materials and render actual models
+        env:
+          FORMA_OUTPUT: output
+          FORMA_IDS: ${{ matrix.ids }}
+          FORMA_V07: ${{ matrix.v07 }}
+          FORMA_SAMPLES: '48'
+        run: |
+          export FORMA_INPUT="$(dirname "$(find input -name '*.glb' -print -quit)")"
+          test -n "$FORMA_INPUT"
+          blender -b -t 4 --python-exit-code 1 --python scripts/furniture_card_studio.py
+      - name: Verify output
+        env:
+          FORMA_IDS: ${{ matrix.ids }}
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          from PIL import Image
+          out=Path('output')
+          ids=os.environ['FORMA_IDS'].split(',')
+          assert len(json.loads((out/'catalog.json').read_text()))==len(ids)
+          for key in ids:
+              for folder,suffix in [('models','.glb'),('blend','.blend'),('cards','.png'),('cards','_light.webp'),('cards','_dark.webp')]:
+                  assert (out/folder/(key+suffix)).stat().st_size>0
+              im=Image.open(out/'cards'/(key+'.png'))
+              assert im.size==(768,768) and im.mode=='RGBA'
+              assert im.getchannel('A').getextrema()==(0,255)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-cards-${{ matrix.group }}
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
