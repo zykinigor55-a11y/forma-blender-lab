@@ -22,7 +22,7 @@ for key in families:
         assert 0<a['triangles']<=32000 and min(a['width'],a['depth'],a['height'])>0
         a['sha256']=hashlib.sha256(data).hexdigest()
         (dest/name).write_bytes(data)
-    (dest/'manifest.json').write_text(json.dumps(m,ensure_ascii=False,separators=(',',':')))
+    (dest/'manifest.json').write_text(json.dumps(m,ensure_ascii=True,separators=(',',':')))
     entry={'key':key,'count':len(m['modules']),'manifest':key+'/manifest.json','manufacturerUrl':'https://mbb.ru/product/'+key+'/'}
     if key in photos:
         try:download_photo(photos[key],dest/'card.webp');entry['card']=key+'/card.webp'
@@ -30,6 +30,6 @@ for key in families:
     index['collections'].append(entry)
     print(key,len(m['modules']),flush=True)
 assert sum(x['count'] for x in index['collections'])==181,index
-(out/'index.json').write_text(json.dumps(index,ensure_ascii=False,separators=(',',':')))
+(out/'index.json').write_text(json.dumps(index,ensure_ascii=True,separators=(',',':')))
 (out/'README.md').write_text('FORMA / MBB original manufacturer assets, optimized GLB. Source: '+index['source']+'. Manufacturer publication approved according to project owner. Original names and unverified module status retained. Some textures and connection geometry need visual QA.\\n')
 print('VALIDATED',len(index['collections']),sum(x['count'] for x in index['collections']))
