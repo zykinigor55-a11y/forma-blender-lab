@@ -1,0 +1,99 @@
+name: FORMA Doors V3 - Blender Cycles
+on:
+  push:
+    branches: [doors-cycles-v3]
+    paths: ['.github/workflows/doors-cycles-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        door: ['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15']
+    env:
+      DOOR_ID: ${{ matrix.door }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Blender and mesh generator dependencies
+        run: |
+          set -eux
+          python -m pip install numpy==2.3.5 scipy trimesh==4.11.1 pillow
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/forma-blender
+          tar -xJf /tmp/blender.tar.xz --strip-components=1 -C /tmp/forma-blender
+          /tmp/forma-blender/blender --version
+      - name: Restore verified V3 source and build two studio scenes
+        working-directory: doors_v3
+        run: |
+          python - <<'PY'
+          import base64,zlib,hashlib,pathlib
+          data=zlib.decompress(base64.b64decode(pathlib.Path('generator.zlib.b64').read_text()))
+          assert hashlib.sha256(data).hexdigest()=='66c54d5b1ed29616306183198db8f4a5b852c1af777d8c59ae3ce7e7f5f2ae83', 'Generator checksum mismatch'
+          pathlib.Path('generator.py').write_bytes(data)
+          PY
+          python generator.py "$DOOR_ID"
+      - name: Render real Blender Cycles
+        working-directory: doors_v3
+        run: |
+          /tmp/forma-blender/blender -b -t "$(nproc)" --python-exit-code 1 --python render_cycles.py
+          test -s "renders/${DOOR_ID}_open.png"
+          test -s "renders/${DOOR_ID}_closed.png"
+      - name: Build catalog card
+        working-directory: doors_v3
+        run: |
+          python - <<'PY'
+          import os
+          from PIL import Image, ImageDraw, ImageFont
+          from pathlib import Path
+          id=os.environ['DOOR_ID']
+          names=['Invisible Basic','Invisible Max','Mineral','Natural Oak','American Walnut','Vertical Line','Groove','Mirror','Classic Invisible','Glass Black','Glass Bronze','Glass Fluted','Pocket','Double Slide','Pivot']
+          path=Path('renders')
+          card=Image.new('RGB',(1680,1210),'#f6f4f0')
+          d=ImageDraw.Draw(card)
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          d.text((30,22),id+' / '+names[int(id)-1],font=ImageFont.truetype(bold,42),fill='#292826')
+          d.text((30,80),'FORMA / INTERIOR',font=ImageFont.truetype(font,24),fill='#706a60')
+          for k,mode in enumerate(('closed','open')):
+              im=Image.open(path/(id+'_'+mode+'.png')).convert('RGB')
+              im.thumbnail((800,1000),Image.Resampling.LANCZOS)
+              x=30+k*830
+              card.paste(im,(x,125))
+              d.text((x,1140),mode.upper(),font=ImageFont.truetype(font,25),fill='#706a60')
+          card.save(path/(id+'_card.jpg'),quality=95,subsampling=0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-door-${{ matrix.door }}
+          path: |
+            doors_v3/renders/*.png
+            doors_v3/renders/*.jpg
+            doors_v3/renders/*.blend
+          if-no-files-found: warn
+  collection:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: forma-door-*
+          merge-multiple: true
+          path: collection
+      - name: Verify collection
+        run: |
+          test "$(find collection -name '*_open.png' | wc -l)" -eq 15
+          test "$(find collection -name '*_closed.png' | wc -l)" -eq 15
+          test "$(find collection -name '*_card.jpg' | wc -l)" -eq 15
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FORMA-DOORS-CYCLES-COLLECTION
+          path: collection/
