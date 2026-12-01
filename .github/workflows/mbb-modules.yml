@@ -1,0 +1,42 @@
+name: MBB selected source module packs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manufacturer/mbb/export_modules.py'
+      - '.github/workflows/mbb-modules.yml'
+permissions:
+  contents: read
+jobs:
+  modules:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        model: [kenzo, forte, loft, accord, lui]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and extraction dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy p7zip-full libarchive-tools
+      - name: Download original source
+        run: python3 manufacturer/mbb/review_intake.py ${{ matrix.model }}
+      - name: Export individual candidate modules
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,subprocess
+          source=json.loads(pathlib.Path('work/candidates.json').read_text())
+          candidates=[x for x in source if pathlib.Path(x).suffix.lower()=='.fbx']+[x for x in source if pathlib.Path(x).suffix.lower()=='.obj']
+          if not candidates:raise SystemExit('No FBX or OBJ')
+          subprocess.run(['blender','-b','--factory-startup','--python-exit-code','1','--python','manufacturer/mbb/export_modules.py','--','${{ matrix.model }}',candidates[0],str(pathlib.Path('modules').resolve())],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mbb-modules-${{ matrix.model }}
+          path: modules/
+          if-no-files-found: error
+          retention-days: 14
