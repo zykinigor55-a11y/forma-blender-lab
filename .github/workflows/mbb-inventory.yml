@@ -1,0 +1,24 @@
+name: MBB official library inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manufacturer/mbb/**'
+      - '.github/workflows/mbb-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enumerate all official folders and file metadata
+        run: python3 manufacturer/mbb/download.py --inventory-only --output mbb-index
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mbb-official-file-index
+          path: mbb-index/manifest.json
+          if-no-files-found: error
+          retention-days: 14
