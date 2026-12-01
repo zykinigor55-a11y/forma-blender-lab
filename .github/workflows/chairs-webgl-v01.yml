@@ -1,0 +1,78 @@
+name: FORMA Furniture WebGL V01
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/chairs_webgl_v01.py'
+      - 'webgl/**'
+      - '.github/workflows/chairs-webgl-v01.yml'
+permissions:
+  contents: read
+concurrency:
+  group: forma-chairs-webgl-v01
+  cancel-in-progress: true
+jobs:
+  chairs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      FORMA_OUTPUT: output/chairs-webgl-v01
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Blender and WebGL runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy python3-pil
+          npm install --no-save three@0.180.0 playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Model and export GLB without Cycles
+        run: blender --background --factory-startup --python-exit-code 1 --python scripts/chairs_webgl_v01.py
+      - name: Prepare interactive WebGL viewer
+        run: |
+          cp webgl/furniture-studio.html "$FORMA_OUTPUT/index.html"
+          mkdir -p "$FORMA_OUTPUT/vendor/three"
+          cp -r node_modules/three/build "$FORMA_OUTPUT/vendor/three/"
+          mkdir -p "$FORMA_OUTPUT/vendor/three/examples"
+          cp -r node_modules/three/examples/jsm "$FORMA_OUTPUT/vendor/three/examples/"
+          printf '%s\n' 'Start python3 -m http.server 8000 in this folder, then open http://localhost:8000. The viewer also supports loading your own GLB.' > "$FORMA_OUTPUT/VIEWER_README.txt"
+      - name: Capture WebGL inspection views
+        run: node webgl/capture.mjs "$FORMA_OUTPUT"
+      - name: Build contact sheet and verify
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageFont
+          p=Path(os.environ['FORMA_OUTPUT'])
+          models=json.loads((p/'catalog.json').read_text())
+          assert len(models)==4
+          assert len(list((p/'models').glob('*.glb')))==4
+          assert len(list((p/'renders').glob('*.png')))==20
+          assert (p/'FORMA_CHAIRS_REFERENCE_V05.blend').stat().st_size>0
+          views=['perspective','front','side','rear','detail']
+          board=Image.new('RGB',(2000,1680),'#edeae5')
+          d=ImageDraw.Draw(board)
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          d.text((24,15),'FORMA / WEBGL STUDIO V01',font=ImageFont.truetype(font,36),fill='#282622')
+          for j,v in enumerate(views):
+              d.text((18+397*j,75),v.upper(),font=ImageFont.truetype(font,21),fill='#68625a')
+          for i,m in enumerate(models):
+              y=110+i*390
+              d.text((18,y),m['name'],font=ImageFont.truetype(font,24),fill='#282622')
+              for j,v in enumerate(views):
+                  im=Image.open(p/'renders'/(m['id']+'_'+v+'.png')).convert('RGB')
+                  im.thumbnail((380,350))
+                  board.paste(im,(18+j*397+(380-im.width)//2,y+32))
+          board.save(p/'PREVIEW.jpg',quality=93)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-chairs-webgl-v01
+          path: output/chairs-webgl-v01/
+          if-no-files-found: warn
+          retention-days: 14
