@@ -1,0 +1,35 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FORMA · GLB studio</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c6c1b8;font:13px system-ui}canvas{display:block}#tools{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}button{border:0;border-radius:6px;background:#292929;color:#fff;padding:8px 11px}#status{position:absolute;bottom:10px;left:12px;color:#333}body.capture #tools,body.capture #status{display:none}</style><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head><body><div id="tools"></div><div id="status">Loading GLB…</div><script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const params=new URLSearchParams(location.search);
+if(params.has('capture'))document.body.classList.add('capture');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.85;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc6c1b8);
+const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();
+scene.environment=pmrem.fromScene(room,.04).texture;scene.environmentIntensity=.40;room.dispose();pmrem.dispose();
+const camera=new THREE.PerspectiveCamera(37,innerWidth/innerHeight,.01,100);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0xc6c1b8,roughness:.94}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.003;floor.receiveShadow=true;scene.add(floor);
+const key=new THREE.DirectionalLight(0xfff3e4,2.9);key.position.set(-3,3,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-3;key.shadow.camera.right=3;key.shadow.camera.top=3;key.shadow.camera.bottom=-3;key.shadow.normalBias=.006;key.shadow.bias=-.00015;scene.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,.45);fill.position.set(3,2,-3);scene.add(fill);
+const views={perspective:[[2.9,1.55,4.9],[0,.42,0]],front:[[0,.44,4.0],[0,.42,0]],side:[[2.3,.45,0],[0,.42,0]],back:[[0,.44,-4.0],[0,.42,0]],detail:[[-1.8,1.1,1.65],[-.90,.55,.12]],macro:[[-1.75,.86,.84],[-1.39,.51,.43]]};
+const status=document.querySelector('#status');let root;
+function render(){renderer.render(scene,camera)}
+function view(name){const v=views[name];if(!v)throw Error('Unknown view '+name);camera.position.fromArray(v[0]);controls.target.fromArray(v[1]);camera.fov=name==='macro'?30:37;camera.updateProjectionMatrix();controls.update();render();}
+for(const name of Object.keys(views)){const b=document.createElement('button');b.textContent=name;b.onclick=()=>view(name);document.querySelector('#tools').append(b)}
+controls.addEventListener('change',render);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render()});
+try{
+ const gltf=await new GLTFLoader().loadAsync(params.get('model')||'/input/model.glb');
+ root=gltf.scene;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ scene.add(root);root.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(root);
+ const size=bounds.getSize(new THREE.Vector3());status.textContent='GLB · '+size.toArray().map(x=>x.toFixed(3)).join(' × ')+' m';
+ view('perspective');window.setView=view;window.modelInfo={bounds: size.toArray(),triangles:renderer.info.render.triangles};window.previewReady=true;
+}catch(e){status.textContent=String(e);window.previewError=String(e);console.error(e);}
+</script></body></html>
