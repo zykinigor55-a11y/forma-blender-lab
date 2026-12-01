@@ -283,7 +283,7 @@ def light(name,pos,power,size):
 light('Large softbox key',(-3,-4,4),520,3.0);light('Fill',(3,-2,2.7),240,2.5);light('Rim',(1,3,3.5),430,2.3)
 world=bpy.data.worlds.new('Studio world');scene.world=world;world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.25,.25,.25,1);world.node_tree.nodes['Background'].inputs[1].default_value=.35
 cam=bpy.data.objects.new('Studio camera',bpy.data.cameras.new('Studio camera'));studio.objects.link(cam);scene.camera=cam;cam.data.type='ORTHO'
-scene.render.engine='CYCLES';scene.cycles.samples=16;scene.cycles.use_denoising=True;scene.render.resolution_x=540;scene.render.resolution_y=540;scene.render.resolution_percentage=100
+scene.render.engine='CYCLES';scene.cycles.samples=128;scene.cycles.use_denoising=False;scene.cycles.use_adaptive_sampling=True;scene.cycles.adaptive_threshold=.025;scene.render.resolution_x=540;scene.render.resolution_y=540;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG';scene.view_settings.view_transform='AgX'
 # Save the complete native file before rendering so it survives render failures.
 def layout():
@@ -294,6 +294,8 @@ def layout():
     cam.location=(6,-8,6);aim(cam,(0,0,.40));cam.data.ortho_scale=8.8
     select([collections[0][1][0]])
 layout();bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'FORMA_CHAIRS_BLENDER_V01.blend'))
+(OUT/'catalog.json').write_text(json.dumps(records,indent=2),encoding='utf-8')
+print('MASTER FILE AND CATALOG SAVED; RENDERING WITHOUT OIDN',flush=True)
 # Restore each asset to its own floor-centred position for individual studio shots.
 for i,(col,obs,dim,key) in enumerate(collections):
     delta=Vector(((i%5-2)*1.25,(i//5-1)*1.35,0))
