@@ -1,0 +1,31 @@
+name: Browser QA for native 20 MBB presets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manufacturer/mbb/native_browser_qa.cjs'
+      - '.github/workflows/mbb-native-browser-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser harness
+        run: |
+          npm install --no-save playwright
+          mkdir -p qa
+      - name: Check published FORMA page
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$CHROME_PATH" ]; then npx playwright install chromium; fi
+          node manufacturer/mbb/native_browser_qa.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbb-native-browser-qa
+          path: qa/
+          if-no-files-found: warn
