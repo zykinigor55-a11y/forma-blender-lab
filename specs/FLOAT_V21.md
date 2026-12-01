@@ -1,0 +1,2 @@
+# FLOAT V21
+Four actual Poly Haven Throw Pillows 01 variants from two distinct source meshes, reupholstered in milk/sand/olive/taupe and arranged two per side. Powered by Poly Haven (https://polyhaven.com/a/throw_pillows_01), Serhii Khromov, CC0. Folded Wool Throw by Tevy (https://tevy.dev/models/folded-wool-throw), CC0, LOD1, placed on right seat. Source downloads must pass; no generated pillow substitutions. Preserve body V20 and optimized desktop/tablet exports. Review contact and texture visually; no publication to main editor.
