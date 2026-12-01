@@ -1,0 +1,281 @@
+[
+  {
+    "key": "mbb-franco-set-1",
+    "dimensions": [
+      3.0907340049743652,
+      0.8298420770624944,
+      1.060156762599945
+    ],
+    "triangles": 30000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "franco-04"
+    ]
+  },
+  {
+    "key": "mbb-franco-set-2",
+    "dimensions": [
+      3.0942726662368774,
+      0.8301281726780871,
+      1.6600843483181
+    ],
+    "triangles": 90000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "franco-03",
+      "franco-01",
+      "franco-06"
+    ]
+  },
+  {
+    "key": "mbb-kenzo-set-1",
+    "dimensions": [
+      1.9894103407859802,
+      0.7824364013777085,
+      1.076439380645752
+    ],
+    "triangles": 29999,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "kenzo-06"
+    ]
+  },
+  {
+    "key": "mbb-kenzo-set-2",
+    "dimensions": [
+      1.7499566078186035,
+      0.8192210522779533,
+      2.1717021744575504
+    ],
+    "triangles": 59548,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "kenzo-08",
+      "kenzo-07"
+    ]
+  },
+  {
+    "key": "mbb-loft-set-1",
+    "dimensions": [
+      2.616406961853027,
+      0.978520065684279,
+      1.1826634595565797
+    ],
+    "triangles": 82982,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "loft-23",
+      "loft-01",
+      "loft-23"
+    ]
+  },
+  {
+    "key": "mbb-loft-set-2",
+    "dimensions": [
+      3.6221542925243377,
+      1.0188018083572388,
+      1.6975880000152588
+    ],
+    "triangles": 89999,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "loft-04",
+      "loft-12",
+      "loft-07"
+    ]
+  },
+  {
+    "key": "mbb-forte-set-1",
+    "dimensions": [
+      3.345349966812134,
+      0.8574359955673572,
+      1.0437141060829163
+    ],
+    "triangles": 60000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "forte-04",
+      "forte-02"
+    ]
+  },
+  {
+    "key": "mbb-forte-set-2",
+    "dimensions": [
+      4.056468933890343,
+      0.8574359940830618,
+      1.5423397594900132
+    ],
+    "triangles": 90000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "forte-06",
+      "forte-14",
+      "forte-02"
+    ]
+  },
+  {
+    "key": "mbb-brioni-set-1",
+    "dimensions": [
+      2.4799991846084595,
+      0.8247464198066154,
+      1.0400204062461853
+    ],
+    "triangles": 29999,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "brioni-09"
+    ]
+  },
+  {
+    "key": "mbb-brioni-set-2",
+    "dimensions": [
+      3.2443304841899874,
+      0.8140508466094616,
+      2.333894150697708
+    ],
+    "triangles": 59999,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "brioni-01",
+      "brioni-12"
+    ]
+  },
+  {
+    "key": "mbb-accord-set-1",
+    "dimensions": [
+      2.8099891799843135,
+      0.8801761350999975,
+      1.0305345529945527
+    ],
+    "triangles": 29999,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "accord-14"
+    ]
+  },
+  {
+    "key": "mbb-accord-set-2",
+    "dimensions": [
+      2.801915848557883,
+      0.8800877222088825,
+      1.5000075516620086
+    ],
+    "triangles": 59999,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "accord-16",
+      "accord-12"
+    ]
+  },
+  {
+    "key": "mbb-maestro-set-1",
+    "dimensions": [
+      2.196348190307617,
+      0.7994999890215696,
+      1.0613800287246704
+    ],
+    "triangles": 30000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "maestro-03-01"
+    ]
+  },
+  {
+    "key": "mbb-maestro-set-2",
+    "dimensions": [
+      3.0814579725265503,
+      0.799499989021571,
+      1.674534797668457
+    ],
+    "triangles": 30000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "maestro-04-01"
+    ]
+  },
+  {
+    "key": "mbb-lui-set-1",
+    "dimensions": [
+      2.1220113039016724,
+      1.0091781322365936,
+      1.0927550792694092
+    ],
+    "triangles": 30000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "lui-01"
+    ]
+  },
+  {
+    "key": "mbb-lui-set-2",
+    "dimensions": [
+      3.7709937695827485,
+      1.0143303275774578,
+      1.5177302637424468
+    ],
+    "triangles": 90000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "lui-06",
+      "lui-08",
+      "lui-07"
+    ]
+  },
+  {
+    "key": "mbb-malta-set-1",
+    "dimensions": [
+      2.545404457763672,
+      0.7755593646095349,
+      1.1496718596515656
+    ],
+    "triangles": 90000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "malta-08",
+      "malta-02",
+      "malta-08"
+    ]
+  },
+  {
+    "key": "mbb-malta-set-2",
+    "dimensions": [
+      3.005314510789871,
+      0.8262726659992268,
+      1.1516316706047058
+    ],
+    "triangles": 90000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "malta-08",
+      "malta-10",
+      "malta-01"
+    ]
+  },
+  {
+    "key": "mbb-vivo-set-1",
+    "dimensions": [
+      2.321134567260742,
+      0.7618725001811981,
+      0.9699999094009399
+    ],
+    "triangles": 30000,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "vivo-08"
+    ]
+  },
+  {
+    "key": "mbb-vivo-set-2",
+    "dimensions": [
+      3.281526116836548,
+      0.7669270932674408,
+      1.750000238418579
+    ],
+    "triangles": 57968,
+    "preview": "neutral geometry render",
+    "sourceParts": [
+      "vivo-02",
+      "vivo-01"
+    ]
+  }
+]
