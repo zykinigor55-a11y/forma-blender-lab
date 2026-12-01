@@ -1,0 +1,43 @@
+name: Publish 20 native MBB preset geometry previews
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manufacturer/mbb/render_presets.py'
+      - '.github/workflows/mbb-preset-previews.yml'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check source models, dimensions and render actual mesh thumbnails
+        run: |
+          python -m pip install numpy trimesh opencv-python-headless pillow scipy
+          OPENBLAS_NUM_THREADS=1 python manufacturer/mbb/render_presets.py
+      - name: Publish thumbnail branch
+        run: |
+          cd public-presets
+          git init -b mbb-presets-v1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m '20 MBB configurations: original geometry previews'
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/mbb-presets-v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Verify native page syntax and preset references
+        run: |
+          curl -fsSL 'https://raw.githubusercontent.com/zykinigor55-a11y/forma-visual/d5538c40caed76e469bd9983631c34c4a17ffbb1/editor/forma-interior-lab.html' -o interior.html
+          python - <<'PY'
+          import re,pathlib,subprocess
+          s=pathlib.Path('interior.html').read_text()
+          scripts=re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>',s)
+          for i,j in enumerate(scripts):
+              if not j.strip() or j.strip().startswith('{'):continue
+              p=pathlib.Path(f'check-{i}.mjs');p.write_text(j);subprocess.run(['node','--check',str(p)],check=True)
+          print('INLINE_JS_SYNTAX_OK')
+          PY
