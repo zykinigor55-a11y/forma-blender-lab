@@ -25,6 +25,14 @@ jobs:
           sudo apt-get install -y blender python3-numpy python3-pil
       - name: Download verified-source CC0 decor
         run: python3 scripts/fetch_float_v21_decor.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Decode source throw geometry for Blender 4
+        run: |
+          npm install --no-save --ignore-scripts @gltf-transform/core@4.2.1 @gltf-transform/extensions@4.2.1 meshoptimizer@0.22.0
+          mv source/folded_wool_throw.glb source/folded_wool_throw_original.glb
+          node scripts/decode_throw_v21.mjs
       - name: Model and export actual Blender geometry
         env:
           FORMA_OUTPUT: output
