@@ -1,0 +1,53 @@
+name: FORMA fast WebGL preview
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: "Successful Blender workflow run ID"
+        required: true
+        default: "46600432785"
+      artifact:
+        description: "Artifact name"
+        required: true
+        default: "forma-float-v17"
+  push:
+    branches: [main]
+    paths:
+      - 'preview/**'
+      - '.github/workflows/webgl-preview.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact || 'forma-float-v17' }}
+          run-id: ${{ inputs.source_run || '46600432785' }}
+          github-token: ${{ github.token }}
+          path: source
+      - name: Prepare exact exported Blender model
+        run: |
+          mkdir -p input
+          model="$(find source -name '*.glb' -type f | head -n 1)"
+          test -n "$model"
+          cp "$model" input/model.glb
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WebGL preview dependencies
+        run: |
+          npm install --no-save --ignore-scripts three@0.170.0 playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Capture six views from GLB
+        run: node preview/capture.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-webgl-preview
+          path: preview-output/
+          if-no-files-found: error
+          retention-days: 14
