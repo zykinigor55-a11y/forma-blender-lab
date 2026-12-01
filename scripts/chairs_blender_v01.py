@@ -35,12 +35,12 @@ def material(key,color,rough,kind="solid",metal=0):
     p.inputs['Base Color'].default_value=(*color,1);p.inputs['Roughness'].default_value=rough;p.inputs['Metallic'].default_value=metal
     if kind in ('wood','linen','boucle','leather','cord'):
         if kind=='wood':
-            phase=2*pi*(24*Y+.18*noise(3,5)+.09*sin(2*pi*X*2)+.035*noise(12,18))
+            phase=2*pi*(24*Y+.18*noise(3,5)+.09*np.sin(2*pi*X*2)+.035*noise(12,18))
             h=.50*sin(phase)+.20*sin(phase*2.07)+.20*noise(4,100)+.10*noise(9,180)
             variation=.11*h+.025*noise(2,8); strength=.27
         elif kind in ('linen','cord'):
             a=2*pi*(66*X+.065*noise(9,8));b=2*pi*(66*Y+.065*noise(8,9))
-            h=.4*cos(a)+.4*cos(b)+.20*cos(a)*cos(b)+.12*noise(150,150)
+            h=.4*np.cos(a)+.4*np.cos(b)+.20*np.cos(a)*np.cos(b)+.12*noise(150,150)
             variation=.075*h+.018*noise(12,12);strength=.5
         elif kind=='boucle':
             h=.42*noise(110,110)+.31*noise(70,75)+.21*noise(200,200)
@@ -282,7 +282,7 @@ def light(name,pos,power,size):
 light('Large softbox key',(-3,-4,4),520,3.0);light('Fill',(3,-2,2.7),240,2.5);light('Rim',(1,3,3.5),430,2.3)
 world=bpy.data.worlds.new('Studio world');scene.world=world;world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.25,.25,.25,1);world.node_tree.nodes['Background'].inputs[1].default_value=.35
 cam=bpy.data.objects.new('Studio camera',bpy.data.cameras.new('Studio camera'));studio.objects.link(cam);scene.camera=cam;cam.data.type='ORTHO'
-scene.render.engine='CYCLES';scene.cycles.samples=20;scene.cycles.use_denoising=True;scene.render.resolution_x=600;scene.render.resolution_y=600;scene.render.resolution_percentage=100
+scene.render.engine='CYCLES';scene.cycles.samples=16;scene.cycles.use_denoising=True;scene.render.resolution_x=540;scene.render.resolution_y=540;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG';scene.view_settings.view_transform='AgX'
 # Save the complete native file before rendering so it survives render failures.
 def layout():
