@@ -1,0 +1,5 @@
+# FLOAT V17 — actual Blender asset, no generated preview
+Keep 3150 × 1050 × 760 mm body, 360 mm arms, 2 mm nominal centre gap and recessed base. Reference: supplied front/side/back and upholstery photographs.
+- Preserve V16 body structure, refine arm crown to wide flatter padded profile, soften back/front panels. Sink fine thread into seam rather than adding raised piping.
+- Rebuild two full sewn cushions. Gravity, pressure and Blender internal springs where supported. Reject simulated snapshots retaining less than 76% volume or with sampled penetration >9 mm or excessive seat gap. Final smoothed volume must retain >=68%. If dynamic solve fails, use a static intact sewn pattern fitted to seat/back geometry and disclose that in report; no claim of successful physics. This is not a true solid foam simulation.
+- Preserve material scale, more subtle tonal variation. Export GLB and BLEND, six genuine Cycles views including back and macro, report. Never substitute an AI-generated image for render. Do not publish into FORMA before visual acceptance.
