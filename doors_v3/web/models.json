@@ -1,0 +1,167 @@
+[
+  {
+    "id": "01",
+    "name": "Invisible Basic",
+    "kind": "hidden",
+    "finish": "cashmere",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "01.glb",
+    "card": "01.webp",
+    "cardReady": true
+  },
+  {
+    "id": "02",
+    "name": "Invisible Max",
+    "kind": "hidden",
+    "finish": "white",
+    "w": 0.8,
+    "h": 3.0,
+    "model": "02.glb",
+    "card": "02.webp",
+    "cardReady": true
+  },
+  {
+    "id": "03",
+    "name": "Mineral",
+    "kind": "hidden",
+    "finish": "mineral",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "03.glb",
+    "card": "03.webp",
+    "cardReady": true
+  },
+  {
+    "id": "04",
+    "name": "Natural Oak",
+    "kind": "hidden",
+    "finish": "oak",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "04.glb",
+    "card": "04.webp",
+    "cardReady": true
+  },
+  {
+    "id": "05",
+    "name": "American Walnut",
+    "kind": "hidden",
+    "finish": "walnut",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "05.glb",
+    "card": "05.webp",
+    "cardReady": true
+  },
+  {
+    "id": "06",
+    "name": "Vertical Line",
+    "kind": "slat",
+    "finish": "oak",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "06.glb",
+    "card": "06.webp",
+    "cardReady": true
+  },
+  {
+    "id": "07",
+    "name": "Groove",
+    "kind": "groove",
+    "finish": "olive",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "07.glb",
+    "card": "07.webp",
+    "cardReady": true
+  },
+  {
+    "id": "08",
+    "name": "Mirror",
+    "kind": "mirror",
+    "finish": "mirror",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "08.glb",
+    "card": "08.webp",
+    "cardReady": true
+  },
+  {
+    "id": "09",
+    "name": "Classic Invisible",
+    "kind": "classic",
+    "finish": "cream",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "09.glb",
+    "card": "09.webp",
+    "cardReady": true
+  },
+  {
+    "id": "10",
+    "name": "Glass Black",
+    "kind": "glass",
+    "finish": "clear",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "10.glb",
+    "card": "10.webp",
+    "cardReady": true
+  },
+  {
+    "id": "11",
+    "name": "Glass Bronze",
+    "kind": "glass",
+    "finish": "bronze",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "11.glb",
+    "card": "11.webp",
+    "cardReady": false
+  },
+  {
+    "id": "12",
+    "name": "Glass Fluted",
+    "kind": "fluted",
+    "finish": "clear",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "12.glb",
+    "card": "12.webp",
+    "cardReady": true
+  },
+  {
+    "id": "13",
+    "name": "Pocket",
+    "kind": "pocket",
+    "finish": "oak",
+    "w": 0.8,
+    "h": 2.6,
+    "model": "13.glb",
+    "card": "13.webp",
+    "cardReady": true
+  },
+  {
+    "id": "14",
+    "name": "Double Slide",
+    "kind": "double",
+    "finish": "bronze",
+    "w": 1.6,
+    "h": 2.6,
+    "model": "14.glb",
+    "card": "14.webp",
+    "cardReady": true
+  },
+  {
+    "id": "15",
+    "name": "Pivot",
+    "kind": "pivot",
+    "finish": "walnut",
+    "w": 1.0,
+    "h": 2.6,
+    "model": "15.glb",
+    "card": "15.webp",
+    "cardReady": true
+  }
+]
