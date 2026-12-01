@@ -18,7 +18,14 @@ with archive.open('rb') as f:
 assert not info.get('sha256') or info['sha256']==h.hexdigest()
 def unpack(p,d):
     d.mkdir(exist_ok=True,parents=True)
-    subprocess.run(['7z','x','-y','-bso0','-bsp0',str(p),'-o'+str(d)],check=True)
+    attempts=[['7z','x','-y','-bso0','-bsp0',str(p),'-o'+str(d)],['bsdtar','-xf',str(p),'-C',str(d)]]
+    for cmd in attempts:
+        try:
+            subprocess.run(cmd,check=True)
+            break
+        except (subprocess.CalledProcessError,OSError):
+            shutil.rmtree(d);d.mkdir(parents=True)
+    else:raise RuntimeError('Archive extraction failed: '+str(p))
     if any(x.is_symlink() for x in d.rglob('*')):raise RuntimeError('Symlink in archive')
 folder=root/'extracted';unpack(archive,folder)
 for _ in range(3):
@@ -32,13 +39,13 @@ def score(p):
     return (not any(x in n for x in ('chair','pouf','кресло','пуф')),key in n,p.suffix.lower()=='.fbx',p.stat().st_size)
 models.sort(key=score,reverse=True)
 report={'model':key,'official_source':source,'archive_path':path,'archive_bytes':archive.stat().st_size,'sha256':h.hexdigest(),'candidates':[{'path':str(p.relative_to(folder)),'bytes':p.stat().st_size} for p in models],'review_required':True}
-(out/'source.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+(out/'source.json').write_text(json.dumps(report,ensure_ascii=True,indent=2))
 if not models:raise RuntimeError('No Blender-compatible file in archive')
 # All available file names recorded. Render up to three distinct candidates for manual configuration review.
 chosen=[];stems=set()
 for p in models:
-    if p.stem.casefold() in stems:continue
-    stems.add(p.stem.casefold());chosen.append(p)
+    if (p.stem.casefold(),p.suffix.lower()) in stems:continue
+    stems.add((p.stem.casefold(),p.suffix.lower()));chosen.append(p)
     if len(chosen)==3:break
-(root/'candidates.json').write_text(json.dumps([str(p) for p in chosen],ensure_ascii=False))
+(root/'candidates.json').write_text(json.dumps([str(p) for p in chosen],ensure_ascii=True))
 print('Verified archive and candidate list',report,flush=True)

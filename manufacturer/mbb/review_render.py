@@ -12,6 +12,13 @@ else:raise RuntimeError('Unsupported source')
 meshes=[o for o in scene.objects if o.type=='MESH' and not o.hide_render]
 if not meshes:raise RuntimeError('Empty source')
 bpy.context.view_layer.update()
+def object_record(o):
+    pts=[o.matrix_world@Vector(p) for p in o.bound_box] if o.type=='MESH' else []
+    return {'name':o.name,'type':o.type,'parent':o.parent.name if o.parent else None,'collections':[c.name for c in o.users_collection],'world_bounds':[[min(p[i] for p in pts) for i in range(3)],[max(p[i] for p in pts) for i in range(3)]] if pts else None,'vertices':len(o.data.vertices) if o.type=='MESH' else None}
+(out/'object-inventory.json').write_text(json.dumps({'source':src.name,'collections':[{'name':c.name,'objects':[o.name for o in c.objects],'children':[ch.name for ch in c.children]} for c in bpy.data.collections],'objects':[object_record(o) for o in scene.objects],'note':'Object boundaries are not verified module boundaries. Compare against official configuration diagrams before assigning SKUs.'},indent=2,ensure_ascii=True))
+if os.environ.get('MBB_INVENTORY_ONLY')=='1':
+    print('SOURCE_GEOMETRY_INVENTORY_OK',len(meshes))
+    sys.exit(0)
 def bounds():
     pts=[o.matrix_world@Vector(p) for o in meshes for p in o.bound_box]
     lo=Vector(tuple(min(p[i] for p in pts) for i in range(3)));hi=Vector(tuple(max(p[i] for p in pts) for i in range(3)))
