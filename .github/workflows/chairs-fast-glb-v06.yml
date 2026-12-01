@@ -1,0 +1,52 @@
+name: FORMA Furniture Fast GLB V06
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/chairs_reference_v06.py'
+      - '.github/workflows/chairs-fast-glb-v06.yml'
+permissions:
+  contents: read
+concurrency:
+  group: forma-chairs-fast-glb-v06
+  cancel-in-progress: true
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      FORMA_OUTPUT: output/chairs-fast-glb-v06
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+      - name: Model and export only (no rendering)
+        run: blender --background --factory-startup --python-exit-code 1 --python scripts/chairs_reference_v06.py
+      - name: Verify GLB and source
+        run: |
+          python3 - <<'PY'
+          import json,os,struct
+          from pathlib import Path
+          p=Path(os.environ['FORMA_OUTPUT'])
+          records=json.loads((p/'catalog.json').read_text())
+          assert len(records)==4
+          assert (p/'FORMA_CHAIRS_REFERENCE_V06.blend').stat().st_size>0
+          for r in records:
+              f=p/'models'/(r['id']+'.glb')
+              with f.open('rb') as h:
+                  magic,version,n=struct.unpack('<4sII',h.read(12))
+              assert magic==b'glTF' and version==2 and n==f.stat().st_size
+              print(r['id'],n)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-chairs-fast-glb-v06
+          path: |
+            output/chairs-fast-glb-v06/models/
+            output/chairs-fast-glb-v06/*.blend
+            output/chairs-fast-glb-v06/catalog.json
+          if-no-files-found: error
+          retention-days: 14
