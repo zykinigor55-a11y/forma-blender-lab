@@ -1,0 +1,41 @@
+name: FORMA CHAIRS Reference V03
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/chairs_reference_v03.py'
+      - '.github/workflows/chairs-reference-v03.yml'
+permissions:
+  contents: read
+concurrency:
+  group: forma-chairs-reference-v03
+  cancel-in-progress: true
+jobs:
+  chairs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy python3-pil
+          blender --version
+      - name: Build editable models and render in Blender
+        env:
+          FORMA_OUTPUT: output/chairs-reference-v03
+        run: blender --background --factory-startup --python-exit-code 1 --python scripts/chairs_reference_v03.py
+      - name: Verify Blender file, assets and renders
+        run: |
+          test -s output/chairs-reference-v03/FORMA_CHAIRS_REFERENCE_V03.blend
+          test "$(find output/chairs-reference-v03/models -name '*.glb' | wc -l)" -eq 4
+          test "$(find output/chairs-reference-v03/renders -name '*.png' | wc -l)" -eq 16
+          test -s output/chairs-reference-v03/catalog.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-chairs-reference-v03
+          path: output/chairs-reference-v03/
+          if-no-files-found: warn
+          retention-days: 14
