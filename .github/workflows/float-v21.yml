@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/float_v21.py'
       - 'scripts/fetch_float_v21_decor.py'
+      - 'scripts/decode_throw_v21.mjs'
       - '.github/workflows/float-v21.yml'
       - 'preview/float-v21/**'
 permissions:
@@ -33,6 +34,11 @@ jobs:
           npm install --no-save --ignore-scripts @gltf-transform/core@4.2.1 @gltf-transform/extensions@4.2.1 meshoptimizer@0.22.0
           mv source/folded_wool_throw.glb source/folded_wool_throw_original.glb
           node scripts/decode_throw_v21.mjs
+      - name: Preflight throw import and keep original source
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python-expr 'import bpy; bpy.ops.import_scene.gltf(filepath="source/folded_wool_throw.glb"); assert any(o.type=="MESH" and len(o.data.vertices)>100 for o in bpy.context.scene.objects); print("THROW_IMPORT_OK")'
+          mkdir -p output/sources
+          cp source/folded_wool_throw_original.glb output/sources/
       - name: Model and export actual Blender geometry
         env:
           FORMA_OUTPUT: output

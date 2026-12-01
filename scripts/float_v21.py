@@ -795,7 +795,23 @@ def add_folded_throw():
     scale=min(.60/max(dims[0],1e-6),.34/max(dims[1],1e-6),1)
     from mathutils import Matrix
     transform=Matrix.Translation(Vector((.36,-.285,.465)) ) @ Matrix.Scale(scale,4) @ Matrix.Translation(Vector((-center[0],-center[1],-lo[2])))
+    # Compatible wool textile replaces the original KTX2 textures, not the source mesh.
+    wool=fabric.copy();wool.name="FORMA | warm taupe wool throw"
+    wool_rgb=np.clip(rgb.astype(float)*np.array([.76,.72,.65])[None,None,:],0,255).astype(np.uint8)
+    wool_path=OUT/"throw_wool_base.png";Image.fromarray(wool_rgb).save(wool_path)
+    for node in wool.node_tree.nodes:
+        if node.type=="TEX_IMAGE" and node.label=="Woven yarn color":
+            node.image=bpy.data.images.load(str(wool_path));node.image.pack()
     for i,o in enumerate(meshes):
+        o.data.materials.clear();o.data.materials.append(wool)
+        for poly in o.data.polygons:poly.material_index=0;poly.use_smooth=True
+        if not o.data.uv_layers:
+            uv=o.data.uv_layers.new(name="Fabric UV")
+            for poly in o.data.polygons:
+                axes=sorted(range(3),key=lambda k:abs(poly.normal[k]))[:2]
+                for li in poly.loop_indices:
+                    p=o.data.vertices[o.data.loops[li].vertex_index].co
+                    uv.data[li].uv=(p[axes[0]]/.176,p[axes[1]]/.176)
         o.matrix_world=transform@o.matrix_world
         o.name="CC0 folded wool throw "+str(i+1)
         active(o);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
@@ -810,7 +826,7 @@ def add_folded_throw():
         if ok:gaps.append(p.z-(seat.matrix_world@q).z)
     if not gaps:raise RuntimeError("Throw has no seat support")
     for o in meshes:o.location.z+=.001-min(gaps)
-    report.append({"part":"Folded Wool Throw","mode":"imported_CC0_static_fit","source":"https://tevy.dev/models/folded-wool-throw/v1/lod1.glb","license":"CC0","source_triangles":sum(len(p.vertices)-2 for o in meshes for p in o.data.polygons),"note":"Folded, not draped; visual contact requires inspection"})
+    report.append({"part":"Folded Wool Throw","mode":"imported_CC0_static_fit","source":"https://tevy.dev/models/folded-wool-throw/v1/lod1.glb","license":"CC0","source_triangles":sum(len(p.vertices)-2 for o in meshes for p in o.data.polygons),"note":"Original source geometry, replacement compatible wool material; folded not draped. Original compressed GLB retained; visual contact requires inspection"})
 add_folded_throw()
 for ob in parts:
     for mod in list(ob.modifiers):
