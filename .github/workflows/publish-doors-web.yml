@@ -1,0 +1,116 @@
+name: Publish approved FORMA Doors V3 web assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [doors-cycles-v3]
+    paths: ['.github/workflows/publish-doors-web.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: doors-cycles-v3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install generator dependencies
+        run: python -m pip install numpy==2.3.5 scipy trimesh==4.11.1 pillow
+      - name: Recover original geometry and export web collection
+        working-directory: doors_v3
+        run: |
+          python - <<'PY'
+          import base64,zlib,hashlib,pathlib
+          data=zlib.decompress(base64.b64decode(pathlib.Path('generator.zlib.b64').read_text()))
+          assert hashlib.sha256(data).hexdigest()=='66c54d5b1ed29616306183198db8f4a5b852c1af777d8c59ae3ce7e7f5f2ae83'
+          pathlib.Path('generator.py').write_bytes(data)
+          PY
+          python - <<'PY'
+          import generator as g
+          from pathlib import Path
+          import json
+          from PIL import Image
+          out=Path('web');out.mkdir(exist_ok=True)
+          # Keep exact approved geometry. Reduce only texture resolution for mobile use.
+          for p in Path('textures').glob('*.png'):
+              im=Image.open(p)
+              im.thumbnail((768,768),Image.Resampling.LANCZOS)
+              im.save(p)
+          g.texture.cache_clear()
+          g.material.cache_clear()
+          specs=[]
+          for sp in g.SPECS:
+              i,name,kind,finish=sp
+              w=1.6 if kind=='double' else 1.0 if kind=='pivot' else .8
+              h=3.0 if i=='02' else 2.6
+              g.export(sp,g.build(sp,w,h,.045,angle=0,side='left',direction=-1,wall=.16),out/f'{i}.glb')
+              specs.append(dict(id=i,name=name,kind=kind,finish=finish,w=w,h=h,model=f'{i}.glb',card=f'{i}.webp'))
+          (out/'models.json').write_text(json.dumps(specs,indent=2))
+          print('Exported',len(specs),'actual V3 doors')
+          PY
+      - name: Recover existing approved Cycles cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/approved
+          gh run download 46700795356 -R "${GITHUB_REPOSITORY}" --pattern 'forma-door-*' --dir /tmp/approved
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json
+          out=Path('doors_v3/web')
+          for p in Path('/tmp/approved').rglob('*_card.jpg'):
+              im=Image.open(p).convert('RGB');im.thumbnail((1000,800),Image.Resampling.LANCZOS)
+              im.save(out/(p.name[:2]+'.webp'),quality=91)
+          models=json.loads((out/'models.json').read_text())
+          for m in models:m['cardReady']=(out/m['card']).exists()
+          (out/'models.json').write_text(json.dumps(models,indent=2))
+          assert len(list(out.glob('*.glb')))==15
+          assert len(list(out.glob('*.webp')))>=14
+          print('Recovered cards:',len(list(out.glob('*.webp'))))
+          PY
+      - name: Publish verified models and available cards
+        run: |
+          git config user.name "forma-assets[bot]"
+          git config user.email "forma-assets[bot]@users.noreply.github.com"
+          git add doors_v3/web
+          git commit -m "Publish exact V3 door GLBs and recovered Cycles cards" || exit 0
+          git push origin HEAD:doors-cycles-v3
+      - name: Render missing card using system Blender
+        if: ${{ success() }}
+        working-directory: doors_v3
+        env:
+          DOOR_ID: '11'
+        run: |
+          if test -s web/11.webp; then exit 0; fi
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          python generator.py 11
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('render_cycles.py')
+          s=p.read_text().replace("sc.cycles.samples=256","sc.cycles.samples=64").replace("sc.render.resolution_x=1600;sc.render.resolution_y=2000","sc.render.resolution_x=800;sc.render.resolution_y=1000").replace("sc.view_settings.view_transform='AgX'","sc.view_settings.view_transform='Filmic'")
+          Path('render_missing.py').write_text(s)
+          PY
+          blender -b -t "$(nproc)" --python-exit-code 1 --python render_missing.py
+          python - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import json
+          out=Path('web');im=Image.new('RGB',(840,610),'#f6f4f0')
+          d=ImageDraw.Draw(im);d.text((18,13),'11 / Glass Bronze',fill='#292826')
+          for k,mode in enumerate(('closed','open')):
+              p=Image.open(f'renders/11_{mode}.png').convert('RGB');p.thumbnail((400,540));im.paste(p,(16+412*k,42));d.text((16+412*k,585),mode.upper(),fill='#706a60')
+          im.save(out/'11.webp',quality=93)
+          m=json.loads((out/'models.json').read_text())
+          for v in m:
+              if v['id']=='11':v['cardReady']=True
+          (out/'models.json').write_text(json.dumps(m,indent=2))
+          PY
+          git add web/11.webp web/models.json
+          git commit -m "Add Glass Bronze studio card from approved V3 geometry"
+          git push origin HEAD:doors-cycles-v3
