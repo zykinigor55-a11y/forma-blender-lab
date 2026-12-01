@@ -36,7 +36,7 @@ def material(key,color,rough,kind="solid",metal=0):
     if kind in ('wood','linen','boucle','leather','cord'):
         if kind=='wood':
             phase=2*pi*(24*Y+.18*noise(3,5)+.09*np.sin(2*pi*X*2)+.035*noise(12,18))
-            h=.50*sin(phase)+.20*sin(phase*2.07)+.20*noise(4,100)+.10*noise(9,180)
+            h=.50*np.sin(phase)+.20*np.sin(phase*2.07)+.20*noise(4,100)+.10*noise(9,180)
             variation=.11*h+.025*noise(2,8); strength=.27
         elif kind in ('linen','cord'):
             a=2*pi*(66*X+.065*noise(9,8));b=2*pi*(66*Y+.065*noise(8,9))
@@ -57,7 +57,7 @@ def material(key,color,rough,kind="solid",metal=0):
         nm=nt.nodes.new('ShaderNodeNormalMap');nm.inputs['Strength'].default_value=.75
         nt.links.new(ntex.outputs['Color'],nm.inputs['Color']);nt.links.new(nm.outputs['Normal'],p.inputs['Normal'])
     if kind in ('linen','boucle','cord') and p.inputs.get('Sheen Weight'):p.inputs['Sheen Weight'].default_value=.23
-    MAT[key]=m;return m
+    MAT[key]=m;print('MATERIAL READY',key,flush=True);return m
 material('Oak',(.52,.34,.18),.43,'wood')
 material('Walnut',(.25,.12,.055),.39,'wood')
 material('Smoked oak',(.125,.072,.039),.44,'wood')
@@ -196,6 +196,7 @@ def select(obs):
     for o in obs:o.select_set(True)
     bpy.context.view_layer.objects.active=obs[0] if obs else None
 records=[]; collections=[]
+print('MATERIAL STAGE COMPLETE; STARTING CHAIR GEOMETRY',flush=True)
 def finish(key,name,pair):
     bpy.context.view_layer.update()
     xyz=np.array([list(o.matrix_world@Vector(c)) for o in parts for c in o.bound_box]);lo=xyz.min(axis=0);hi=xyz.max(axis=0)
