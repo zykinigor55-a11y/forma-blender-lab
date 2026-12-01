@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'manufacturer/mbb/export_modules.py'
+      - 'manufacturer/mbb/selection.json'
       - '.github/workflows/mbb-modules.yml'
 permissions:
   contents: read
@@ -14,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        model: [kenzo, forte, loft, accord, lui]
+        model: [franco, maestro, brioni, malta, vivo, lui]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -22,7 +23,7 @@ jobs:
       - name: Install Blender and extraction dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender python3-numpy p7zip-full libarchive-tools
+          sudo apt-get -o Acquire::Retries=5 install -y blender python3-numpy 7zip p7zip-full libarchive-tools unrar
       - name: Download original source
         run: python3 manufacturer/mbb/review_intake.py ${{ matrix.model }}
       - name: Export individual candidate modules

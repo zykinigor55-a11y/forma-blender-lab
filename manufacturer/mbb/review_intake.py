@@ -18,7 +18,8 @@ with archive.open('rb') as f:
 assert not info.get('sha256') or info['sha256']==h.hexdigest()
 def unpack(p,d):
     d.mkdir(exist_ok=True,parents=True)
-    attempts=[['7z','x','-y','-bso0','-bsp0',str(p),'-o'+str(d)],['bsdtar','-xf',str(p),'-C',str(d)]]
+    attempts=[['unrar','x','-o+','-idq',str(p),str(d)+'/']] if p.suffix.lower()=='.rar' else []
+    attempts += [['7zz','x','-y','-bso0','-bsp0',str(p),'-o'+str(d)],['7z','x','-y','-bso0','-bsp0',str(p),'-o'+str(d)],['bsdtar','-xf',str(p),'-C',str(d)]]
     for cmd in attempts:
         try:
             subprocess.run(cmd,check=True)
